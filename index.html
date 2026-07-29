@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Controle de Degelo & Câmara Fria (Art. 253 CLT)</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-layout">
+        <!-- Overlay para Mobile -->
+        <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-brand">
+                <span class="brand-icon">🧊</span>
+                <div class="brand-info">
+                    <span class="brand-name">Degelo 20min</span>
+                    <span class="brand-sub">Art. 253 CLT</span>
+                </div>
+            </div>
+
+            <nav class="sidebar-nav">
+                <button class="nav-item active" data-view="dashboard">
+                    <span class="nav-icon">📊</span>
+                    <span class="nav-text">Dashboard & Operação</span>
+                </button>
+                <button class="nav-item" data-view="equipe">
+                    <span class="nav-icon">👥</span>
+                    <span class="nav-text">Gestão da Equipe</span>
+                </button>
+                <button class="nav-item" data-view="historico">
+                    <span class="nav-icon">📜</span>
+                    <span class="nav-text">Histórico & Relatórios</span>
+                </button>
+                <button class="nav-item" data-view="configuracoes">
+                    <span class="nav-icon">⚙️</span>
+                    <span class="nav-text">Configurações</span>
+                </button>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="shift-info-card">
+                    <span class="shift-icon">🌙</span>
+                    <div>
+                        <div class="shift-title">Turno Noturno</div>
+                        <div class="shift-time">20:10 às 05:35</div>
+                    </div>
+                </div>
+                <button class="theme-toggle" id="btnThemeToggle" aria-label="Alternar Tema">
+                    <span class="theme-icon" id="themeIcon">🌙</span>
+                    <span class="theme-text" id="themeText">Modo Escuro</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Wrapper -->
+        <div class="main-wrapper">
+            <!-- Top Mobile Bar -->
+            <header class="mobile-header">
+                <button class="menu-toggle-btn" id="btnMobileMenuToggle" aria-label="Abrir Menu">
+                    ☰
+                </button>
+                <span class="mobile-brand-title">🧊 Degelo 20min</span>
+                <span class="mobile-time" id="mobileHoraAtual">--:--</span>
+            </header>
+
+            <!-- Main Content Area -->
+            <main class="main-content">
+
+                <!-- ============================================
+                     VIEW 1: DASHBOARD & OPERAÇÃO
+                     ============================================ -->
+                <section class="app-view active" id="view-dashboard">
+                    <div class="view-header">
+                        <div>
+                            <h1>📊 Dashboard Operacional</h1>
+                            <p class="subtitle">Acompanhamento em tempo real da escala e degelos da câmara fria</p>
+                        </div>
+                        <div class="header-clock">
+                            <span class="clock-icon">🕒</span>
+                            <span id="horaAtual">--:--:--</span>
+                        </div>
+                    </div>
+
+                    <!-- Dashboard Stats Grid -->
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-icon">👥</div>
+                            <div class="stat-info">
+                                <div class="stat-value" id="totalFuncionarios">0</div>
+                                <div class="stat-label">Total Operadores</div>
+                            </div>
+                        </div>
+                        <div class="stat-card stat-card-cold">
+                            <div class="stat-icon">❄️</div>
+                            <div class="stat-info">
+                                <div class="stat-value" id="emCamara">0</div>
+                                <div class="stat-label">Em Câmara Fria</div>
+                            </div>
+                        </div>
+                        <div class="stat-card stat-card-degelo">
+                            <div class="stat-icon">🔥</div>
+                            <div class="stat-info">
+                                <div class="stat-value" id="emDegelo">0</div>
+                                <div class="stat-label">Em Degelo (20m)</div>
+                            </div>
+                        </div>
+                        <div class="stat-card stat-card-refeicao">
+                            <div class="stat-icon">🍽️</div>
+                            <div class="stat-info">
+                                <div class="stat-value" id="emRefeicao">0</div>
+                                <div class="stat-label">Em Refeição (1h15)</div>
+                            </div>
+                        </div>
+                        <div class="stat-card stat-card-danger">
+                            <div class="stat-icon">🚨</div>
+                            <div class="stat-info">
+                                <div class="stat-value" id="alertasAcao">0</div>
+                                <div class="stat-label">Alertas de Ação</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Funcionários List -->
+                    <div class="section-card">
+                        <div class="card-header">
+                            <h2>Escala Ativa da Câmara Fria</h2>
+                            <div class="controls-group">
+                                <div class="search-box">
+                                    <span class="search-icon">🔍</span>
+                                    <input type="text" id="inputBusca" placeholder="Buscar por operador..." aria-label="Buscar por nome">
+                                </div>
+                                <select id="selectFiltroSetor" aria-label="Filtrar por setor" class="select-filter">
+                                    <option value="">Todos os Setores</option>
+                                </select>
+                                <button class="btn btn-primary" id="btnAdicionarFuncionario">+ Novo Operador</button>
+                            </div>
+                        </div>
+                        <div class="funcionarios-list" id="funcionariosList">
+                            <!-- Preenchido por JavaScript -->
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ============================================
+                     VIEW 2: GESTÃO DA EQUIPE
+                     ============================================ -->
+                <section class="app-view" id="view-equipe">
+                    <div class="view-header">
+                        <div>
+                            <h1>👥 Gestão da Equipe de Operadores</h1>
+                            <p class="subtitle">Cadastre, edite e organize os funcionários da câmara fria por setor</p>
+                        </div>
+                        <button class="btn btn-primary" id="btnNovoOperadorEquipe">+ Cadastrar Operador</button>
+                    </div>
+
+                    <div class="section-card">
+                        <div class="table-responsive">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Nome Completo</th>
+                                        <th>Setor / Câmara</th>
+                                        <th>Status Atual</th>
+                                        <th>Degelos no Turno</th>
+                                        <th>Refeição</th>
+                                        <th>Ações</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tabelaEquipeBody">
+                                    <!-- Preenchido por JavaScript -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ============================================
+                     VIEW 3: HISTÓRICO & RELATÓRIOS
+                     ============================================ -->
+                <section class="app-view" id="view-historico">
+                    <div class="view-header">
+                        <div>
+                            <h1>📜 Histórico de Degelos & Relatórios</h1>
+                            <p class="subtitle">Registros detalhados de pausas para auditoria e fiscalização (Art. 253 CLT)</p>
+                        </div>
+                        <div class="header-actions">
+                            <button class="btn btn-primary" id="btnExportarCSV">📥 Exportar Relatório CSV</button>
+                            <button class="btn btn-danger-outline" id="btnLimparHistorico">🗑️ Zerar Turno</button>
+                        </div>
+                    </div>
+
+                    <div class="section-card">
+                        <div class="historico-list" id="historicoList">
+                            <p class="empty-state">Nenhum degelo ou refeição registrado ainda neste turno.</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ============================================
+                     VIEW 4: CONFIGURAÇÕES
+                     ============================================ -->
+                <section class="app-view" id="view-configuracoes">
+                    <div class="view-header">
+                        <div>
+                            <h1>⚙️ Configurações do Sistema</h1>
+                            <p class="subtitle">Parâmetros operacionais e legislação da câmara fria</p>
+                        </div>
+                    </div>
+
+                    <div class="config-grid">
+                        <div class="config-card">
+                            <h3>🌙 Parâmetros do Turno</h3>
+                            <div class="config-item">
+                                <span>Horário do Turno Noturno</span>
+                                <strong>20:10 às 05:35</strong>
+                            </div>
+                            <div class="config-item">
+                                <span>Tempo de Degelo Recomendado</span>
+                                <strong>20 minutos (3x por turno)</strong>
+                            </div>
+                            <div class="config-item">
+                                <span>Intervalo de Refeição</span>
+                                <strong>1 hora e 15 minutos</strong>
+                            </div>
+                            <div class="config-item">
+                                <span>Tempo Limite Contínuo no Frio</span>
+                                <strong>1 hora e 40 minutos (100 min)</strong>
+                            </div>
+                        </div>
+
+                        <div class="config-card">
+                            <h3>⚖️ Resumo da Legislação (Art. 253 CLT)</h3>
+                            <p class="config-desc">
+                                Para os empregados que trabalham no interior das câmaras frigoríficas e para os que movimentam mercadorias do ambiente quente ou normal para o frio e vice-versa, depois de <strong>1 (uma) hora e 40 (quarenta) minutos</strong> de trabalho contínuo, será assegurado um período de <strong>20 (vinte) minutos de repouso</strong>, computado esse intervalo como de trabalho efetivo.
+                            </p>
+                        </div>
+                    </div>
+                </section>
+
+            </main>
+        </div>
+    </div>
+
+    <!-- Modal para Adicionar / Editar Funcionário -->
+    <div class="modal" id="modalAdicionarFuncionario" aria-hidden="true">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modalTituloOperador">Novo Operador</h3>
+                <button class="modal-close" id="btnFecharModal" aria-label="Fechar">&times;</button>
+            </div>
+            <form id="formAdicionarFuncionario">
+                <input type="hidden" id="inputEditId" value="">
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label for="inputNome">Nome do Operador</label>
+                        <input type="text" id="inputNome" placeholder="Ex: Carlos Eduardo" class="input" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="inputSetor">Setor / Câmara</label>
+                        <select id="inputSetor" class="input" required>
+                            <option value="Câmara Congelados">Câmara Congelados (-18°C)</option>
+                            <option value="Câmara Resfriados">Câmara Resfriados (0°C a 5°C)</option>
+                            <option value="Expedição Fria">Expedição Fria</option>
+                            <option value="Recebimento Frio">Recebimento Frio</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" id="btnCancelar">Cancelar</button>
+                    <button type="submit" class="btn btn-primary" id="btnSalvarFuncionario">Salvar Operador</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal para Controlar Degelo / Refeição -->
+    <div class="modal" id="modalControlarIntervalo" aria-hidden="true">
+        <div class="modal-content modal-small">
+            <div class="modal-header">
+                <h3 id="modalTituloIntervalo">Degelo / Pausa</h3>
+                <button class="modal-close" id="btnFecharModalIntervalo" aria-label="Fechar">&times;</button>
+            </div>
+            <div class="modal-body text-center">
+                <p id="modalMensagemIntervalo"></p>
+                <div class="timer-display-container">
+                    <div class="timer" id="timerIntervalo">00:00:00</div>
+                    <div class="timer-status-badge" id="modalTimerStatusBadge">Recuperação Térmica em Andamento</div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" id="btnFecharIntervalo">Minimizar</button>
+                <button type="button" class="btn btn-danger" id="btnFinalizarIntervalo">Concluir e Retornar ao Frio</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de Confirmação Customizado -->
+    <div class="modal" id="modalConfirmacao" aria-hidden="true">
+        <div class="modal-content modal-small">
+            <div class="modal-header">
+                <h3 id="modalConfirmTitulo">Confirmar Ação</h3>
+                <button class="modal-close" id="btnFecharConfirm">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p id="modalConfirmMensagem">Tem certeza de que deseja realizar esta ação?</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" id="btnConfirmCancelar">Cancelar</button>
+                <button type="button" class="btn btn-danger" id="btnConfirmOk">Confirmar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Container de Toast Notifications -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script src="app.js"></script>
+</body>
+</html>
